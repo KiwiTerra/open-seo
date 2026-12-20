@@ -33,7 +33,7 @@ services:
   runtime:
     <<: *app
     build:
-      context: ../..
+      context: .
       dockerfile: deploy/standalone/Dockerfile
     pull_policy: build
     environment:
