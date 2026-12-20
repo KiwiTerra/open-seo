@@ -65,8 +65,8 @@ export async function resolveTarget(value, resolver = lookup) {
     throw new Error("Target resolves to a non-public address");
   return { url, address: addresses[0] };
 }
-// Forward only crawler headers. Never leak gateway credentials, cookies, or
-// authorization headers to the target. Caller matches signatures to each host.
+// Forward only crawler headers. Never leak gateway credentials or cookies to
+// the target; authorization goes only as x-crawl-authorization, over https. Caller matches signatures to each host.
 export function upstreamHeaders(incoming, url) {
   const headers = {
     "user-agent": incoming["user-agent"] ?? "OpenSEO-Audit/1.0",
@@ -76,6 +76,10 @@ export function upstreamHeaders(incoming, url) {
   if (url.protocol === "https:") {
     for (const name of ["signature", "signature-input", "signature-agent"])
       if (incoming[name]) headers[name] = incoming[name];
+    // An analytics API key, sent by OpenSEO itself in x-crawl-authorization so
+    // that a crawler can never ask for it. Over https only.
+    if (incoming["x-crawl-authorization"])
+      headers.authorization = incoming["x-crawl-authorization"];
   }
   return headers;
 }

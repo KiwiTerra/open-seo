@@ -17,10 +17,13 @@ import { getOptionalEnvValue } from "@/server/lib/runtime-env";
 export async function screenSelfHostedOrigin(
   input: string,
   providerName: string,
+  options: { viaGateway?: boolean } = {},
 ): Promise<string> {
   // The Docker edition reaches user-supplied addresses through a gateway that
   // carries crawler GETs only.
-  if (await getOptionalEnvValue("CRAWL_GATEWAY_URL"))
+  // Providers that only send GETs (Umami) may use the gateway, which forwards
+  // their key as x-crawl-authorization.
+  if (!options.viaGateway && (await getOptionalEnvValue("CRAWL_GATEWAY_URL")))
     throw new SelfHostedUnavailableError(providerName);
   let validated: string;
   try {

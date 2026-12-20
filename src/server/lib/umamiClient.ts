@@ -52,7 +52,7 @@ function apiBase(origin: string): string {
 export async function normalizeUmamiHost(input: string): Promise<string> {
   const trimmed = input.trim().replace(/\/+$/, "");
   if (trimmed === UMAMI_CLOUD_HOST) return trimmed;
-  return screenSelfHostedOrigin(trimmed, PROVIDER_NAME);
+  return screenSelfHostedOrigin(trimmed, PROVIDER_NAME, { viaGateway: true });
 }
 
 /** A date range as Umami takes it: epoch milliseconds and the zone to bucket days in. */

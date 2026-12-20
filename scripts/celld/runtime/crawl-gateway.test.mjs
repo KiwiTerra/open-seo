@@ -87,3 +87,17 @@ test("forwards HTTPS crawler signatures without leaking application credentials"
   for (const name of ["signature", "signature-input", "signature-agent"])
     assert.equal(http[name], undefined);
 });
+
+test("forwards x-crawl-authorization as authorization over HTTPS only", () => {
+  const headers = {
+    "x-crawl-secret": "gateway-secret",
+    authorization: "Bearer gateway-leak",
+    "x-crawl-authorization": "Bearer umami-key",
+  };
+  const https = upstreamHeaders(headers, new URL("https://umami.example"));
+  assert.equal(https.authorization, "Bearer umami-key");
+  assert.equal(https["x-crawl-authorization"], undefined);
+  assert.equal(https["x-crawl-secret"], undefined);
+  const http = upstreamHeaders(headers, new URL("http://umami.example"));
+  assert.equal(http.authorization, undefined);
+});

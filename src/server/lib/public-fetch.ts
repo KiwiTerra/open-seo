@@ -19,6 +19,9 @@ export async function publicFetch(
   const secret = await getOptionalEnvValue("CRAWL_GATEWAY_SECRET");
   if (!secret) throw new Error("CRAWL_GATEWAY_SECRET is required");
   const headers = new Headers(init.headers);
+  const authorization = headers.get("authorization");
+  headers.delete("authorization");
+  if (authorization) headers.set("x-crawl-authorization", authorization);
   headers.set("x-crawl-url", new URL(input).href);
   headers.set("x-crawl-secret", secret);
   return fetch(gateway, { ...init, headers, redirect: "manual" });
